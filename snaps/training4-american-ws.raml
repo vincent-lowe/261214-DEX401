@@ -1,0 +1,55 @@
+#%RAML 1.0
+title: training4-american-ws
+version: v1
+
+types:
+  AmericanFlight: !include /exchange_modules/68ef9520-24e9-4cf2-b2f5-620025690913/training-american-flight-data-type/1.0.1/AmericanFlightDataType.raml
+
+/flights:
+  description: A set of flight records from our database
+  get:
+    displayName: Retrieve Flights
+    description: Return the flight records requested
+    queryParameters:
+      destination:
+        required: false
+        enum:
+          - CLE
+          - LAX
+          - SFO
+    responses:
+      200:
+        body:
+          application/json:
+            type: AmericanFlight[]
+            example: !include /exchange_modules/68ef9520-24e9-4cf2-b2f5-620025690913/training-american-flights-example/1.0.1/AmericanFlightsExample.raml
+  post:
+    displayName: Create Flight
+    description: Create a new flight record in the database
+    body:
+      application/json:
+        type: AmericanFlight
+        example: !include dataTypes/AmericanFlightsNoIDExample.raml
+    responses:
+      201:
+        body:
+          application/json:
+            properties:
+              ResponseMessage: string
+              ResultCode: integer
+            example:
+              ResponseMessage: Flight record added (jk, nothing really happened)
+              ResultCode: 37854              
+
+  /{ID}:
+    description: One flight record matching record number ID
+    get:
+      displayName: Get Flights By ID
+      description: Return one flight record that matches the supplied record ID
+      responses:
+        200:
+          body:
+            application/json:
+              type: AmericanFlight
+              example: !include dataTypes/AmericanFlightExample.raml
+
