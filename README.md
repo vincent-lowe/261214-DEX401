@@ -17,9 +17,9 @@ Survey ID:			TODO
 
 Dataweave Playground: https://dataweave.mulesoft.com/learn/playground
 
-Cloudshare login URL: TODO
+Cloudshare login URL: https://use.cloudshare.com/Class/653n9
 
-Cloudshare Passphrase: TODO
+Cloudshare Passphrase: Vikram the Interesting Badger
 
 Student Files (WN27): CDEV-DEX401_QA_WN27v1-EN-Student-Files.zip
 
