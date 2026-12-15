@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="aaa86ba0-2fc6-443c-bdaf-8b046048da19" >
+		<http:listener-connection host="0.0.0.0" port="8089" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="e9e51915-cbb4-410b-b5c3-c9fd0f8c4351" >
+		<db:my-sql-connection host="iltdb.mule-training.com" port="3306" user="mule" password="mule" database="training" />
+	</db:config>
+	<flow name="getFlightsFlow" doc:id="0c71fc9c-30f3-4fea-9683-6a286e962dee" >
+		<http:listener doc:name="GET /flights" doc:id="aa4060a3-6f2b-45f0-b929-ab0eb52c450c" config-ref="HTTP_Listener_config" path="/flights" allowedMethods="GET"/>
+		<db:select doc:name="american flights" doc:id="a4ea4d9b-b2a9-434d-9213-8216158cb1e3" config-ref="Database_Config">
+			<db:sql ><![CDATA[SELECT * FROM american]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="bd47e796-54f0-4c06-8435-5d1aa36383e4" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="postFlightsFlow" doc:id="0dade26a-12b0-4241-b501-a0e8cd5c35cd" >
+		<http:listener doc:name="POST /flights" doc:id="5d418ca5-e320-4e0f-ad05-d3dbffbacadf" config-ref="HTTP_Listener_config" path="/flights" allowedMethods="POST"/>
+		<db:select doc:name="american flights" doc:id="7e0b47b7-7999-4573-a60c-6e875977b579" config-ref="Database_Config" >
+			<db:sql ><![CDATA[SELECT * FROM american]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="45635c26-a571-4458-bfbd-59bf98b64ca0" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	responseMessage: "flight record added",
+	responseCode: "(not really)"
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
