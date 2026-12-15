@@ -1,0 +1,12 @@
+<mule xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="283421eb-1440-4f9c-839a-4b395eaebfc5" >
+		<http:listener-connection host="0.0.0.0" port="8089" />
+	</http:listener-config>
+	<flow name="getFlightsFlow" doc:id="0b1bdb42-85c1-41ed-b297-ce14cbdab70e" >
+		<http:listener doc:name="GET /flights" doc:id="20e21454-9ac8-4e32-97fa-a69052fc268a" config-ref="HTTP_Listener_config" path="/flights"/>
+		<set-payload value='#["some flight data here..."]' doc:name="Set Payload" doc:id="3084c850-d909-4f69-9eb9-941d55fe3f44" />
+	</flow>
+</mule>
