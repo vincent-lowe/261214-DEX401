@@ -66,8 +66,9 @@ MuleSoft Pricing & Support: https://www.mulesoft.com/anypoint-pricing
 |Sixteen Tons|Geoff Castellucci|all voices are Geoff|
 |My Rifle, My Pony, and Me|Ricky Nelson|from the movie Rio Bravo|
 |Have You Ever Seen the Rain|Willie Nelson|feat. Paula Nelson|
-
-
+|My Walking Stick|Leon Redbone||
+|Sound of Silence|Disturbed|Heavy metal cover of Simon and Garfunkle classic|
+|Dos Oruguitas|Stephen Joseph|from the movie Encanto|
 
 
 
