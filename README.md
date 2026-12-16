@@ -69,7 +69,8 @@ MuleSoft Pricing & Support: https://www.mulesoft.com/anypoint-pricing
 |My Walking Stick|Leon Redbone||
 |Sound of Silence|Disturbed|Heavy metal cover of Simon and Garfunkle classic|
 |Dos Oruguitas|Stephen Joseph|from the movie Encanto|
-
+|I Was Doing All Right|Louis Armstrong and Oscar Peterson||
+|Love and Happiness|Al Green||
 
 
 
