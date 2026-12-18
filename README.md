@@ -79,7 +79,8 @@ MuleSoft Pricing & Support: https://www.mulesoft.com/anypoint-pricing
 |Hotel California|Moyun|performed on traditional Guzheng|
 |City of New Orleans|Arlo Guthrie||
 |It Ain't Over Yet|Rodney Crowell (feat. Rosanne Cash and John Paul White)||
-
+|We Don't Talk About Bruno|Voiceplay|cover of song from Encanto|
+|The Final Countdown|Europe||
 
 
 
