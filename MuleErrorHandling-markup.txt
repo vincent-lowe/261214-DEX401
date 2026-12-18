@@ -1,0 +1,251 @@
+This is the story of error handling.
+And this story has five main players, really. You only see three of them here, so I'll start
+drawing in the next one as we go. You see, when your application runs, if it encounters
+an error, we talked about part of what happens, a new data structure gets added to the Mule
+event, and that error structure has the details about the error message. 
+
+So, the error structure
+is added to the event, but it doesn't blow up the program. All that happens is we go
+on to the next processor we're supposed to go to. When an error occurs, the next processor
+we're supposed to go to is something in one of these things we call an error scope. So,
+it's an execution scope meant to handle an error. And so, if there's a place for it to
+go, then we execute what's in there, and then we move on. If we don't have any handling
+for the error, if the error occurs in a context in which there is no configured error handling,
+it naturally goes to the new default error handler. 
+
+That's what this dotted D over here
+is. You don't see it. You can't detect it. You can barely detect it sometimes, but you
+can't always be 100% certain you went through there even, but that's what happens. Now,
+why do I say that? Well, because the default error handler does two things. It writes out
+the error message on your log. And then it propagates the error to the next logical place.
+So, wherever I had the error happen, and then I fell out to error handling, I go back to
+wherever I was supposed to go next as a return, wherever I was supposed to return. So, it
+logs the error, and it propagates the error, or it does propagate the error, but it does
+because the error stays put generally by default. So, it logs the error, it propagates the error
+to whoever the caller was, and you know what happens there, then that detects the error.
+
+So, here's why I say you can not always detect that it worked. If you imagine a flow stack
+where you're like three flows down, you have an error, you go to the default, you log the
+error, propagate to the caller. "Oh, look an error."" You go to log the error, the default
+error handler suppresses that. It will not log the error three times in a row, which
+is what you might expect if I merely tell you the default error handler logs the error and propagates.
+
+So if it has already logged the error, it suppresses subsequent times. So, you can't
+really see it go through there, which is why it makes it tricky to understand the relationship
+of different things that can happen with an error when it occurs because our favorite
+answer, it depends. 
+
+Now, I told you there were five players. Here's the next one. This
+is your listener. If you have a listener, right? If you have a request response event
+source, then it's part of the error handling strategy too because there's a definition
+for what to return when we're happy and what to return when there was an error. There's
+a definition. What should I do if an error gets to me? And by default, the listener,
+the HTTP listener will just return the error message. Remember, this is the error message
+right here, all this part here. So, this is what you're seeing, default error handling.
+Actually that default, well, actually I take it back. This entire patch is our error message.
+This one you're seeing here happen inside the American API on the other side. So, these
+are five players. Now, the first player that I didn't describe yet, the one already here,
+is called global error handler. This is a large error execution scope and the only thing
+that you can put into this scope are these error handler scopes. You might think of these
+as this is an error strategy. This is an error strategy, right? So, this error handler scope
+or something like it is the only thing you can put into this guy. When you find him in
+the palette, his name is just error handler. That's it. It's kind of a specialized thing.
+
+So now, how do I go to the application global error handler because it's ours instead of something we
+inherit or use. Okay. So, in the application error handler, you put however many error
+scopes you want to have and there are ways to create conditions to decide should I stop
+at this and do it? Should I stop here and do it? Should I stop here and do it? There
+are ways to set that up. And we do that in that order. 
+
+So, now, how do I get here? It's
+a very simple definition. If an error occurs in a scope for which no error handler is configured,
+okay? So, I have an error and I don't have any local error handler. If there is a global
+error handler, we will go there, okay? We'll go there. If an error occurs in a scope for
+which no error handling is configured, we go to the global if it's there. To make this
+the global, there's a global element that points to it. That's how you tell this is
+the place to go if an error occurs in a scope for which no error handling is configured.
+
+But I want to talk about a counter case. This is the thing that surprises people and I guarantee
+you somewhere on the certification test, somebody put a question to test your understanding
+of this, okay? Because it's a little surprising. If an error occurs in a scope for which there
+is error handling configured, so, I have my own local error handler. And, okay? And if
+this error handler is not suitable for the kind of error, in other words, I have local
+error handler configured and I fall through without handling it. If that happens, you
+do not go to the default. I mean, you do go to the default. You do not go to the global.
+If an error occurs in a scope for which there is error handling and we do not handle it
+there, we just do what the default does. We log it if we have it and we pop back up to
+the next higher flow. Okay? So, you might have expected it would go to the global and
+that's not how it would go. Now, there's a remedy you can easily apply. You can be sure
+that in a set of error handlers, because this flow I show you, it could have three of these
+in its error handler space. We just have room on the slide. But if you have this sequence,
+this flow through sequence of error handlers, you can declare the last one to be of type
+any and it will always take that. That's your default. That's your own default now for that
+stack. Okay. I had to say all that stuff. Now, I'm going to show you these things as
+we go along. But oh, yeah, I have to tell you the rest of these spaces. So, as you have
+seen, although we haven't really demonstrated in our class, a flow has a space for error
+handling and you can put error handler scopes in it. And we haven't seen it yet, but you
+may insert a triscope wherever you like and put whatever you want to have in it and then
+it has its own error handling section. Now, what you and I are going to do is we're going
+to have to watch the conditions or the errors that we're trying to resolve or handle. And
+we're going to try to use these three laws of error handling, okay? This is Vincent's
+laws of error. First one, as much as it's possible, handle your error locally because
+you have more information about what it is that actually failed. Obviously, the first
+most local thing you can do is a try scope. But even in a flow, you can have a good sense
+about what might fail. For instance, I look at this one and I say, well, here is a connection,
+uses a network and calls an API. All kinds of stuff go wrong on that. And we're passing
+data around, right? I look at this and I say, this is a data weave transformer. It can be
+the source of the failure. It's much less likely. So, what I might do is I might put
+two handlers into this flow, one for the failure of the connection and one for an expression
+failure. And if I do that, I'm pretty solid on this flow. And also, when I go to handle
+it, I actually have a good idea of what went wrong. So, that's what I mean by handle locally.
+It's not always practical. And you have a global error handler for a reason, but try
+to stay local. Here's the next one. Always, when you enter an error handler of your own,
+always log the error, log that you're there. Now, the default does this by itself, right?
+So, if I run through the default, I'll see it. But I want you to have your own evidence
+that here I am in the error handler, in the triscope inside the scatter gather. Because
+here's the thing. Given the rules I just told you about before, you have to really apply
+some attention to imagine, okay, now, I'm here. Where will I go next? And during error
+handling, it's trickier. Because sometimes you stop in the default and it already logged
+the error, so it just goes and moves on. And you don't even know, right? And so, it can
+be confusing. But not if you make it a habit to always provide your own logging. If you're
+worried about log pollution, set the logging to debug level. And then you can turn it on
+when you feel like looking at it, right? 
+
+So, log everything, your own logging. I know you
+can -- these guys, these error handler scopes, they will log the error. So, you might think,
+well, that's redundant while I'm doing it. Because, again, you have more information
+that you can provide right here than, actually, to be fair, you can at least tell what the
+call stack is or the flow stack. That's part of the error message. But even so, give yourself
+a guide by always making sure to log the error. 
+
+Now, the third thing is this. Do exactly as
+much as you are supposed to do in that error handler. Don't over-upholster it. Don't make
+it gold-plated. Keep it simple. Because there are already going to be plenty of fine mysteries
+to solve without you injecting any. Okay? So, you're going to handle errors as locally
+as it's practical, log each entry into a handler, and keep it simple. And if you do that, you're
+going to have a -- you're going to have a sound error handling strategy, and it's going
+to have your application be successful. 
+
+Okay. I want you to look at this. This is
+what you see when you have an error. Some of you have seen this this week. This is an
+example of what the Mule default error handler would produce on the log if it hasn't already
+done it. I am so proud of what I see here. Because I've worked with a lot of platforms,
+and I've done a lot of error handling. And nobody here has to confess to this. But pretty
+sure many of us have done things like try to decide what was the error that occurred
+by looking at a text match against the error message. It's a terrible thing to do, except wild guess, right? 
+
+And matching error message text can easily go wrong.
+Unless you can absolutely control
+every error message that is placed in the system, a text match can come
+to the wrong conclusion, right? But in this output, what you see is this. So here is that
+error message, right? So I can say, oh, yeah, let's see if we see invalid destination and
+that tells me what we got. But this error has an error type. And I know what causes
+this kind of thing because I put it in. Therefore, when I see this kind of error come along, I
+know what caused it. But it gets better, because look at the second line. This says, "Get flights/processor/2."
+And it even tells me where to find it in the XML. And if you can see off screen here, it
+actually also tells you what your display name is for that element. Because you're going
+to know how to -- how to process this. I'm stuck on the process, right? How to parse
+this. Because what this does, it says you're in the get flights flow, processor sub 2,
+and if I look at my project, it goes like this. If this is my get flights flow, we start
+counting here because we can't do anything about the listener. So that will mean that
+processor sub 2 is right here. Or whatever flow it is. So I can work it out. It's more
+fun up here because you have processor sub 0. This is processor sub 1. This is processor
+sub 1. This block processor sub 1 sub 0. This is processor sub 1 sub 1. But you can still
+work it out. But you don't have to because they give you the display name, the XML location
+and an address. Can't beat that. And here's the actual XML. Right? So now I actually do
+know what this says out here because look, here's the name. Well, that's not the name,
+but oh, actually, this is what it says out there, is valid destination, the doc name.
+I get all this intel just from a simple message. And you have an object inside the payload
+that will gather this tree. This is called payload.description. And then there's payload.type.
+Here's the family tree of the error types. So there's a hierarchical relationship between
+types of errors. And there are two main regions of errors. Critical errors you can't handle
+because you're not there. You're not there. It's core dump. It's failed. No, we don't
+call it. But you start up time, license failure. I don't know. I don't see that in the list.
+So you can't do anything about those. You don't have to worry about them. You can interact
+with any of these error types. And look here. Here's your spot out here. See that block?
+It says unknown. That's because you can invent your own error types with a very trivial motion.
+I'm going to show you how. So there you go. And by the way, this is kind of important
+because if you can create your own error type, then you can narrow down the possibilities
+about what went wrong. You throw your own error type. You don't throw it from places
+where it tells you what you're doing. Look here. Take you back to this message. Oh, I
+thought it was going to show us the American Airlines thing. I wanted to go back and see
+the error type. And if we saw the error type is like American API's invalid destination,
+I think we did see that somewhere in here. That was a fabricated error type. It was built
+into the connector. Now, before I go have us start working, I need to point you to this
+because this is the fifth personality in our story. This is the HTTP listener response
+section. First of all, I need you to know when you work with lower screen geometry and
+you can't see this whole property sheet at the same time, you must be alert that there
+are two sections here. And the names of the fields in each section are identical. So it's
+very easy to come along and say, oh, I'm going to change the body of my response to whatever,
+and you're changing the error response if part of the property sheet is way off screen
+to the top. So just be aware when you work with the listener and you're setting up the
+responses, you have a full response section and you have a full error section. In the
+response section, you notice the status code is not populated. And when that's the case,
+the default is 200, unless the listener received a post request. In the error response, if
+you don't configure the code, we're going to send back up 500. 500 server error is that
+message that, yeah, something broke, but I can tell you where it is. I would have made
+the reason phrase be something bad happened because that's all the information you get
+out of a 500 server error. By the way, unless you explicitly send a reason phrase, it doesn't
+send one a lot of times. And some clients don't display one if you don't send it. Some
+clients just interpret it. But I don't know why you do anything at all to the reason phrase
+because it's already prescribed by the RFC and you can go in and change it to your own,
+but who would be looking for it? There are better ways to communicate back to our subscriber.
+Notice before I leave this page that the default behavior is for the listener to send back
+error.description as a message, as a response. When we have an error, you can interfere right
+in here. And I'm going to show you some ways to do this a little bit later. Now, when we
+go to add an error handler scope, we have two choices. And the first choice is to use
+on error continue. These are different types of elements. So you pick from the palette.
+Use on error continue. And when this happens, what you do is you have an error. Well, I
+actually-- I'm sorry. I'm thinking about whether I want to move to a different-- I kind of
+want to diagram it. So let me try to peek out here, and then we'll come back. You got
+on error continue. You're after propagate. Actually, I'm just going to use this model.
+This will be great. Because this will get me both of the things that happen. So here
+we are having a good old time on the group WH. And something happens. I get an error.
+And so I stop processing the current flow. I'm not going to finish. I'm going to go instead
+to the error handler scope. I'm going to do whatever it says. I'm having a good time here.
+And I note that it's on error propagate scope. So when I finish with my work, I return to
+my flow reference. They call me. And I propagate the error. So now in the flow reference, guess
+what? Oh, there's an error. And so I'm not going to finish the flow. This flow is done.
+It's a dead flow. Instead, we go to the error handler. We do whatever it says. And now,
+because it's on error continue, I return to the listener. Second to return to its listener.
+It's a perilous journey returning the listener. So I bailed out there. And I'm going to go
+back. And now, I come to listener. And because we've removed the error structure, the listener
+sends back a success response. So this is how we organize the use of our error handler
+scopes. Do you want to continue processing the error as you return through the application?
+Generally, if the error is something that blows the job away, yeah, you do. Because
+you have to report back an error. But there are cases, like the one we're about to encounter,
+where you encounter the error. And when you figure out what it is, you go, oh, you know
+what? Forget about it. In fact, I'm going to show you that now because we're just about
+to go build it. What we're going to do is we're going to go deal with the error that
+comes from American Airlines first. So I'm going to use this as a model because this
+is close to the condition that I'm describing. And in a second, after I get the scribbling
+off of here, that was perilous, too. So what I want you to imagine is this is the American
+Airlines flow. The one at the top is our scatter gather. So this is the all airlines flow.
+I'll just mark it with S. This is the scatter gather. And so what that means is this really
+branches here and also here. And that's good to remember. And this is my flow reference
+to American. So now the issue I have to deal with is that our problem is if I come from
+the scatter gather and I call American with a non-sanctified airline or airport code,
+it's going to generate an error and it's going to wreck the whole job. So I have to deal
+with that. But secondly, if I came from the choice router up here in Maine, right, if
+I came from that, I'm the only game in town. And so if I have an error, I need to let that
+error get all the way back to the listener. So I have an error that breaks my law about
+like handle locally, right? Because if I only handle locally, I'm going to get the wrong
+answer. Either I'm going to erase an error I need to report or I'm going to have my error
+get back and blow away everybody else's results. So what you and I are going to do is we're
+going to have an on error propagate handler in the flow itself. And if I'm the only game
+in town, the propagate handler will send the error back to Maine. Maine will propagate
+all the way back to the listener. We'll get that 500. Although I want us to rewrite it
+so that we send back a 404, which means I don't find anything like that. Instead of
+telling my consumer bad requests, because they happen to bring up Portland, I'm going
+to say, I got nothing like that 404 not found. That makes sense, right? And it's also another
+good use for handling of errors. We write the error code. Now, if on the other hand,
+we came from the flow reference, what you and I are going to do is we're going to wrap
+that flow reference in a tri-block. And so it will call American. American will error
+do its stuff, propagate the error. Now it's in the flow reference and I'm in the tri-block.
+So I'll put my own error handling here that erases the problem. How will we do that? Well,
+the problem is this. I expect that Delta gives me an array of flights and I expect that United
+gives me an array of flights. So all I have to do in my error handler is rewrite the payload
+to be an empty array. And when we get it to that processor and we flatten, it's going
+to just blink right out. So this is our architecture. We handle the error locally and we propagate.
+We handle the error through an intermediate caller. And if we see an error propagated
+as we erase it. That's what we do.
